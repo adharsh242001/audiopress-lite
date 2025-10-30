@@ -3,7 +3,7 @@
  * Plugin Name: AudioPress Lite
  * Plugin URI: https://yoursite.com/audiopress-lite
  * Description: Automatically generate AI-powered audio versions of your posts using Puter.js TTS. Includes audio player, schema markup, and SEO optimization.
- * Version: 1.0.0
+ * Version: 1.0.3
  * Author: Adharsh GS
  * Author URI: https://yoursite.com
  * License: GPL v2 or later
@@ -38,7 +38,7 @@ function audiopress_activate() {
         'enable_schema' => '1',
         'max_content_length' => '5000'
     );
-    
+
     foreach ($defaults as $key => $value) {
         if (get_option('audiopress_' . $key) === false) {
             add_option('audiopress_' . $key, $value);
@@ -72,7 +72,7 @@ function audiopress_admin_enqueue_scripts($hook) {
     if ($hook === 'settings_page_audiopress-settings' || $hook === 'post.php' || $hook === 'post-new.php') {
         wp_enqueue_style('audiopress-admin-css', AUDIOPRESS_PLUGIN_URL . 'assets/css/admin-style.css', array(), AUDIOPRESS_VERSION);
         wp_enqueue_script('audiopress-admin-js', AUDIOPRESS_PLUGIN_URL . 'assets/js/admin-script.js', array('jquery'), AUDIOPRESS_VERSION, true);
-        
+
         // Pass AJAX URL and nonce
         wp_localize_script('audiopress-admin-js', 'audiopress_ajax', array(
             'ajax_url' => admin_url('admin-ajax.php'),
@@ -87,102 +87,68 @@ add_action('admin_enqueue_scripts', 'audiopress_admin_enqueue_scripts');
  */
 function audiopress_enqueue_scripts() {
     if (is_single()) {
-        wp_enqueue_style('audiopress-style', AUDIOPRESS_PLUGIN_URL . 'assets/css/style.css', array(), AUDIOPRESS_VERSION);
-        wp_enqueue_script('puter-js', 'https://js.puter.com/v2/', array(), null, true);
-        wp_enqueue_script('audiopress-player', AUDIOPRESS_PLUGIN_URL . 'assets/js/player.js', array('puter-js'), AUDIOPRESS_VERSION, true);
+        // Enqueue Puter.js script
+        wp_enqueue_script('puter-js', 'https://js.puter.com/v2/', [], null, true);
+
+        // Enqueue custom script for handling TTS
+        wp_enqueue_script('audiopress-player', AUDIOPRESS_PLUGIN_URL . 'assets/js/player.js', ['puter-js'], AUDIOPRESS_VERSION, true);
+
+        // Add custom CSS for the player buttons
+        wp_enqueue_style('audiopress-style', AUDIOPRESS_PLUGIN_URL . 'assets/css/style.css', [], AUDIOPRESS_VERSION);
     }
 }
 add_action('wp_enqueue_scripts', 'audiopress_enqueue_scripts');
 
 /**
- * Add meta box to post editor
+ * Add audio player to post content
  */
-function audiopress_add_meta_box() {
-    add_meta_box(
-        'audiopress_meta_box',
-        __('AudioPress - Audio Version', 'audiopress-lite'),
-        'audiopress_meta_box_callback',
-        'post',
-        'side',
-        'default'
-    );
+function audiopress_add_player_to_content($content) {
+    if (is_single()) {
+        $post_id = get_the_ID();
+        $audio_files = get_post_meta($post_id, '_audiopress_audio_files', true);
+
+        if (!empty($audio_files)) {
+            $audio_player_html = '';
+            foreach ($audio_files as $audio_file) {
+                $audio_player_html .= $audio_file;  // Append the generated buttons for each chunk
+            }
+
+            // Append the audio player HTML to the content
+            $position = get_option('audiopress_player_position', 'above');
+            if ($position === 'above') {
+                return $audio_player_html . $content;
+            } else {
+                return $content . $audio_player_html;
+            }
+        }
+    }
+
+    return $content;
 }
-add_action('add_meta_boxes', 'audiopress_add_meta_box');
+add_filter('the_content', 'audiopress_add_player_to_content');
 
 /**
- * Meta box content
+ * Handle the combined audio upload via AJAX
  */
-function audiopress_meta_box_callback($post) {
-    $audio_text = get_post_meta($post->ID, '_audiopress_audio_text', true);
-    $audio_status = get_post_meta($post->ID, '_audiopress_audio_status', true);
-    
-    ?>
-    <div class="audiopress-meta-box">
-        <p>
-            <strong><?php _e('Status:', 'audiopress-lite'); ?></strong>
-            <span id="audiopress-status">
-                <?php 
-                if ($audio_text) {
-                    echo '<span style="color: green;">✓ ' . __('Audio Ready', 'audiopress-lite') . '</span>';
-                } else {
-                    echo '<span style="color: orange;">⚬ ' . __('No Audio Generated', 'audiopress-lite') . '</span>';
-                }
-                ?>
-            </span>
-        </p>
-        
-        <p>
-            <button type="button" class="button button-primary" id="audiopress-generate-btn">
-                <?php _e('Generate Audio Version', 'audiopress-lite'); ?>
-            </button>
-        </p>
-        
-        <p id="audiopress-meta-message" style="display:none;"></p>
-        
-        <?php if ($audio_text): ?>
-        <p>
-            <button type="button" class="button" id="audiopress-preview-btn">
-                <?php _e('Preview Audio', 'audiopress-lite'); ?>
-            </button>
-        </p>
-        <?php endif; ?>
-    </div>
-    
-    <script>
-    jQuery(document).ready(function($) {
-        $('#audiopress-generate-btn').on('click', function() {
-            var btn = $(this);
-            var message = $('#audiopress-meta-message');
-            
-            btn.prop('disabled', true).text('<?php _e('Generating...', 'audiopress-lite'); ?>');
-            message.hide();
-            
-            $.ajax({
-                url: audiopress_ajax.ajax_url,
-                type: 'POST',
-                data: {
-                    action: 'audiopress_generate_audio',
-                    post_id: <?php echo $post->ID; ?>,
-                    nonce: audiopress_ajax.nonce
-                },
-                success: function(response) {
-                    if (response.success) {
-                        message.html('<span style="color: green;">' + response.data.message + '</span>').show();
-                        $('#audiopress-status').html('<span style="color: green;">✓ <?php _e('Audio Ready', 'audiopress-lite'); ?></span>');
-                        location.reload();
-                    } else {
-                        message.html('<span style="color: red;">' + response.data.message + '</span>').show();
-                    }
-                },
-                error: function() {
-                    message.html('<span style="color: red;"><?php _e('Error generating audio', 'audiopress-lite'); ?></span>').show();
-                },
-                complete: function() {
-                    btn.prop('disabled', false).text('<?php _e('Generate Audio Version', 'audiopress-lite'); ?>');
-                }
-            });
-        });
-    });
-    </script>
-    <?php
+function handle_combined_audio_upload() {
+    if (isset($_FILES['audio_file'])) {
+        $file = $_FILES['audio_file'];
+        $upload_dir = wp_upload_dir(); // Get the WordPress uploads directory
+        $file_path = $upload_dir['path'] . '/' . $file['name'];
+
+        // Move the uploaded file to the server's upload directory
+        if (move_uploaded_file($file['tmp_name'], $file_path)) {
+            // Return success response with the URL of the uploaded file
+            $audio_url = $upload_dir['url'] . '/' . $file['name'];
+            wp_send_json_success(['audio_url' => $audio_url]);
+        } else {
+            // Return error response if the file couldn't be uploaded
+            wp_send_json_error(['message' => 'Failed to upload audio file.']);
+        }
+    } else {
+        wp_send_json_error(['message' => 'No file received.']);
+    }
 }
+
+add_action('wp_ajax_save_combined_audio', 'handle_combined_audio_upload');
+add_action('wp_ajax_nopriv_save_combined_audio', 'handle_combined_audio_upload');
