@@ -1,0 +1,193 @@
+/**
+ * AudioPress Frontend Styles
+ */
+
+.audiopress-player-wrapper {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 12px;
+    padding: 20px;
+    margin: 30px 0;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    color: #ffffff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, sans-serif;
+}
+
+.audiopress-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 15px;
+    gap: 10px;
+}
+
+.audiopress-icon {
+    font-size: 24px;
+}
+
+.audiopress-label {
+    font-size: 16px;
+    font-weight: 600;
+    color: #ffffff;
+}
+
+.audiopress-controls {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.audiopress-play-btn {
+    background: rgba(255, 255, 255, 0.9);
+    border: none;
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    flex-shrink: 0;
+}
+
+.audiopress-play-btn:hover {
+    background: #ffffff;
+    transform: scale(1.05);
+}
+
+.audiopress-play-btn:active {
+    transform: scale(0.95);
+}
+
+.audiopress-play-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.audiopress-play-btn .play-icon,
+.audiopress-play-btn .pause-icon {
+    font-size: 20px;
+    color: #667eea;
+}
+
+.audiopress-progress-container {
+    flex: 1;
+}
+
+.audiopress-progress-bar {
+    background: rgba(255, 255, 255, 0.3);
+    height: 6px;
+    border-radius: 3px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 8px;
+}
+
+.audiopress-progress-fill {
+    background: #ffffff;
+    height: 100%;
+    width: 0%;
+    border-radius: 3px;
+    transition: width 0.1s linear;
+}
+
+.audiopress-time {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.9);
+    font-weight: 500;
+}
+
+.audiopress-volume-control {
+    flex-shrink: 0;
+}
+
+.audiopress-mute-btn {
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    border-radius: 8px;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.audiopress-mute-btn:hover {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+.audiopress-mute-btn span {
+    font-size: 18px;
+}
+
+.audiopress-status {
+    margin-top: 12px;
+    font-size: 13px;
+    min-height: 20px;
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.audiopress-status-loading {
+    color: #ffd700;
+}
+
+.audiopress-status-error {
+    color: #ff6b6b;
+    font-weight: 600;
+}
+
+.audiopress-status-playing {
+    color: #51cf66;
+}
+
+.audiopress-status-finished {
+    color: #51cf66;
+}
+
+/* Notice for shortcode when no audio */
+.audiopress-notice {
+    background: #f8f9fa;
+    border-left: 4px solid #667eea;
+    padding: 15px;
+    margin: 20px 0;
+    border-radius: 4px;
+    color: #333;
+}
+
+/* Responsive design */
+@media (max-width: 600px) {
+    .audiopress-player-wrapper {
+        padding: 15px;
+    }
+    
+    .audiopress-controls {
+        gap: 10px;
+    }
+    
+    .audiopress-play-btn {
+        width: 45px;
+        height: 45px;
+    }
+    
+    .audiopress-mute-btn {
+        width: 35px;
+        height: 35px;
+    }
+    
+    .audiopress-time {
+        font-size: 11px;
+    }
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+    .audiopress-notice {
+        background: #2d3748;
+        color: #e2e8f0;
+    }
+}
