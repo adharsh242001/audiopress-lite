@@ -186,7 +186,7 @@ Initial release of AudioPress Lite
 == Support ==
 
 For support, feature requests, or bug reports, please visit:
-https://github.com/yourusername/audiopress-lite
+https://github.com/adharsh242001/audiopress-lite
 
 == Credits ==
 
