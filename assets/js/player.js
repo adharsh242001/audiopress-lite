@@ -30,7 +30,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Function to combine the audio files into one
     function combineAudioFiles(audioFiles) {
         const audioBlob = new Blob(audioFiles, { type: 'audio/mp3' });
-        
+
         // Option 1: Upload the combined audio to the server
         uploadAudioToServer(audioBlob);
 
