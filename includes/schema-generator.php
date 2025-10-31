@@ -23,7 +23,10 @@ function audiopress_add_schema() {
     }
     
     $post_id = get_the_ID();
-    $audio_text = audiopress_get_audio_text($post_id);
+    $audio_text = function_exists('audiopress_get_audio_text')
+    ? audiopress_get_audio_text($post_id)
+    : '';
+
     
     if (!$audio_text) {
         return;

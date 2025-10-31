@@ -7,6 +7,21 @@
 if (!defined('ABSPATH')) {
     exit;
 }
+// Fallback: get audio text for a post (meta or stripped content)
+if ( ! function_exists('audiopress_get_audio_text') ) {
+    function audiopress_get_audio_text($post_id) {
+        // If you store generated text in post meta, try it first.
+        $text = get_post_meta($post_id, '_audiopress_audio_text', true);
+        if ( ! $text ) {
+            $post = get_post($post_id);
+            if ($post) {
+                $text = wp_strip_all_tags($post->post_content);
+            }
+        }
+        return $text ?: '';
+    }
+}
+
 
 /**
  * Add audio player to post content
