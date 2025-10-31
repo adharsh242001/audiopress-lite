@@ -17,7 +17,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Define plugin constants
-define('AUDIOPRESS_VERSION', '1.0.0');
+define('AUDIOPRESS_VERSION', '1.0.3');
 define('AUDIOPRESS_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('AUDIOPRESS_PLUGIN_URL', plugin_dir_url(__FILE__));
 
